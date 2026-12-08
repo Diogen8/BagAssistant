@@ -1,0 +1,18 @@
+## Interface: 11509, 20506, 16001
+## Title: Bag Assistant
+## Notes: Vendor and auction prices under every bag slot, bags sorted by section and price, one combined bag you can drag, a bank view, quick mail attachments.
+## Version: 0.5.0
+## Author: John Dezzer
+## OptionalDeps: JohnDezzerAdventurerAssistant, Auctionator
+## SavedVariables: BagAssistantGlobal
+## SavedVariablesPerCharacter: BagAssistantDB
+## X-Category: Inventory
+## X-License: MIT
+
+Guard.lua
+Errors.lua
+Look.lua
+BagValue.lua
+BankView.lua
+Mail.lua
+Options.lua
