@@ -801,12 +801,29 @@ local function Cell(i)
 	-- vendor, puts in the bank). The same items in one cell: their first stack.
 	local C = C_Container or {}
 	b:SetScript("OnClick", function(self, button)
+		local loc = self.bag and ItemLocation and ItemLocation:CreateFromBagAndSlot(self.bag, self.slot) or nil
 		if IsModifiedClick and IsModifiedClick() then
-			if self.link and HandleModifiedItemClick then pcall(HandleModifiedItemClick, self.link) end
+			-- with where it lies, as the bags give it (Auctionator's shortcut
+			-- to sell it takes that)
+			if self.link and HandleModifiedItemClick then pcall(HandleModifiedItemClick, self.link, loc) end
 			return
 		end
 		if not self.bag then return end
 		if button == "RightButton" then
+			-- the auction house open: to its Sell tab, as from the bags, not
+			-- used (user, 2026-12-27)
+			local ah = AuctionHouseFrame
+			if ah and ah:IsShown() and loc then
+				if C_AuctionHouse and C_AuctionHouse.IsSellItemValid and not C_AuctionHouse.IsSellItemValid(loc, false) then return end
+				if ah.SetPostItem and pcall(ah.SetPostItem, ah, loc) then return end
+				local commodity = C_AuctionHouse and C_AuctionHouse.GetItemCommodityStatus
+					and Enum.ItemCommodityStatus and C_AuctionHouse.GetItemCommodityStatus(loc) == Enum.ItemCommodityStatus.Commodity
+				local modes = AuctionHouseFrameDisplayMode
+				local sell = commodity and ah.CommoditiesSellFrame or ah.ItemSellFrame
+				if modes and ah.SetDisplayMode then pcall(ah.SetDisplayMode, ah, commodity and modes.CommoditiesSell or modes.ItemSell) end
+				if sell and sell.SetItem then pcall(sell.SetItem, sell, loc) end
+				return
+			end
 			if C.UseContainerItem then C.UseContainerItem(self.bag, self.slot) end
 		elseif C.PickupContainerItem then
 			C.PickupContainerItem(self.bag, self.slot)
